@@ -138,7 +138,7 @@ const st={screen:"login",me:null,picks:[null,null,null],votes:[],msg:"",modal:fa
 function toast(m,ok=true){const t=document.getElementById("toast");t.textContent=m;t.className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl text-white text-sm shadow-lg "+(ok?"bg-emerald-600":"bg-red-600");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.add("hidden"),2600)}
 
 /* ===== LƯU TRỮ: gọi Netlify Function /api (lưu bằng Netlify Blobs) ===== */
-const api=async(p,o={})=>{for(let i=0;i<3;i++){try{const r=await fetch("/api/"+p,o);if(r.ok)return r.json();if(r.status<500)throw new Error(r.status)}catch(e){if(i==2||/^\d+$/.test(e.message))throw e}await new Promise(r=>setTimeout(r,600*(i+1)))}throw new Error(500)};
+const api=async(p,o={})=>{for(let i=0;i<4;i++){try{const r=await fetch("/api/"+p,o);if(r.ok)return r.json();if(r.status<500)throw new Error(r.status)}catch(e){if(i==3||/^\d+$/.test(e.message))throw e}await new Promise(r=>setTimeout(r,800*(i+1)))}throw new Error(500)};
 let PW="";
 const H=()=>({"x-admin-pass":PW,"content-type":"application/json"});
 const store={
@@ -185,16 +185,23 @@ function vVote(){
  <div class="fixed bottom-0 inset-x-0 bg-[#0b1f4b] text-white p-3 z-40" style="padding-bottom:calc(.75rem + env(safe-area-inset-bottom,0px))"><div class="max-w-xl mx-auto">
  <div class="text-xs space-y-0.5">${[0,1,2].map(i=>`<div>${MEDAL[i]} Lựa chọn ${i+1} (${PTS[i]}đ): <b class="text-[#f5c542]">${st.picks[i]?esc(gname(st.picks[i])):"—"}</b></div>`).join("")}</div>
  <button ${ok?"":"disabled"} onclick="st.modal=true;render()" class="w-full mt-2 rounded-xl py-2.5 font-bold ${ok?"bg-[#f5c542] text-[#0b1f4b]":"bg-slate-600 text-slate-400"}">Xác nhận &amp; Gửi bình chọn</button></div></div>
- ${st.modal?`<div class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-6"><div class="bg-white rounded-2xl p-5 max-w-sm w-full"><h3 class="font-bold text-lg">Gửi bình chọn?</h3><p class="text-sm text-slate-600 mt-2">Phiếu không thể sửa sau khi gửi.</p><div class="text-sm mt-3 space-y-1">${[0,1,2].map(i=>`<div>${MEDAL[i]} ${esc(gname(st.picks[i]))}</div>`).join("")}</div><div class="flex gap-2 mt-4"><button onclick="st.modal=false;render()" class="flex-1 border rounded-xl py-2">Xem lại</button><button onclick="submit()" class="flex-1 bg-[#0b1f4b] text-[#f5c542] font-bold rounded-xl py-2">Gửi</button></div></div></div>`:""}`}
+ ${st.modal?`<div class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-6"><div class="bg-white rounded-2xl p-5 max-w-sm w-full"><h3 class="font-bold text-lg">Gửi bình chọn?</h3><p class="text-sm text-slate-600 mt-2">Phiếu không thể sửa sau khi gửi.</p><div class="text-sm mt-3 space-y-1">${[0,1,2].map(i=>`<div>${MEDAL[i]} ${esc(gname(st.picks[i]))}</div>`).join("")}</div><div class="flex gap-2 mt-4"><button onclick="st.modal=false;render()" class="flex-1 border rounded-xl py-2">Xem lại</button><button id="sendBtn" onclick="submit()" class="flex-1 bg-[#0b1f4b] text-[#f5c542] font-bold rounded-xl py-2">Gửi</button></div></div></div>`:""}`}
 function pick(gid,i){
  if(gid===st.me.groupId)return;
  if(st.picks[i]===gid){st.picks[i]=null}else{st.picks=st.picks.map(p=>p===gid?null:p);st.picks[i]=gid}
  render()}
+let sending=false;
 async function submit(){
- try{const ex=await store.getVote(st.me.mssv);if(ex){st.modal=false;st.myVote=ex;toast("Bạn đã bình chọn rồi",false);return go("done")}
-  const v={mssv:st.me.mssv,voterGroup:st.me.groupId,picks:st.picks,ts:Date.now()};
-  await store.putVote(st.me.mssv,v);st.myVote=v;st.modal=false;toast("Đã gửi bình chọn. Cảm ơn bạn!");go("done")
- }catch(e){toast(e.message==="409"?"Bạn đã bình chọn rồi":"Gửi thất bại, vui lòng thử lại",false)}}
+ if(sending)return;sending=true;
+ const btn=document.querySelector("#sendBtn");if(btn){btn.disabled=true;btn.textContent="Đang gửi..."}
+ const v={mssv:st.me.mssv,voterGroup:st.me.groupId,picks:st.picks};
+ try{
+  let rec;
+  try{rec=await store.putVote(st.me.mssv,v)}
+  catch(e){if(e.message!=="409")throw e;rec=await store.getVote(st.me.mssv)}
+  st.myVote=rec||v;st.modal=false;toast("Đã gửi bình chọn. Cảm ơn bạn!");go("done")
+ }catch(e){toast("Gửi thất bại, vui lòng thử lại",false);if(btn){btn.disabled=false;btn.textContent="Gửi"}}
+ sending=false}
 function vDone(){const v=st.myVote||{picks:[]};return hdr+`<div class="bg-white rounded-2xl shadow p-5 text-center"><div class="text-5xl">✅</div><h2 class="font-bold text-lg mt-2">Bạn đã hoàn thành bình chọn</h2><div class="text-left text-sm mt-4 space-y-2">${v.picks.map((p,i)=>`<div class="flex justify-between border-b pb-1"><span>${MEDAL[i]} Lựa chọn ${i+1} (${PTS[i]}đ)</span><b>${esc(gname(p))}</b></div>`).join("")}</div><button onclick="st.me=null;go('login')" class="mt-5 text-sm underline text-slate-500">Quay lại trang đăng nhập</button></div>`}
 
 /* ===== ADMIN ===== */
