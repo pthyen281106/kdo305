@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Bình chọn Showcase KDO305</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:#f4f6fb;color:#0f1f3d;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.fade{animation:f .25s ease}@keyframes f{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.rk{border:1.5px solid #cbd5e1;border-radius:.6rem;padding:.5rem .25rem;font-size:.8rem;font-weight:600;background:#fff;transition:.15s}
+.rk.on{background:#0b1f4b;color:#f5c542;border-color:#0b1f4b}
+.rk:disabled{opacity:.4}
+</style>
+</head>
+<body>
+<div id="app" class="max-w-xl mx-auto p-4 pb-40"></div>
+<div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-xl text-white text-sm shadow-lg"></div>
+<script>
+/* ===== DỮ LIỆU LỚP KDO305 =====
+   Để thay danh sách thật: vào Admin → "Quản lý dữ liệu" và dán JSON mới, hoặc sửa trực tiếp G và S dưới đây. */
+let G=[
+["Nhóm 1","Khi “niềm tin” trở thành công cụ bán hàng: Phân tích vi phạm đạo đức kinh doanh của CER Group và các KOL trong vụ kẹo Kera."],
+["Nhóm 2","Trách nhiệm đạo đức trong công bố và kiểm chứng cam kết Net Zero: Phân tích ranh giới giữa truyền thông xanh và nguy cơ tẩy xanh (Greenwashing) tại Vinamilk giai đoạn 2023-2025"],
+["Nhóm 3","Tân Hiệp Phát - Khủng hoảng vụ chai Number 1 có ruồi: Lưỡng nan giữa bảo vệ uy tín doanh nghiệp và bảo đảm quyền lợi người tiêu dùng (2014-2015)."],
+["Nhóm 4","Trách nhiệm xã hội và bài toán kiểm soát rủi ro an toàn thực phẩm: Trường hợp CTCP Đồ hộp Hạ Long (2025)"],
+["Nhóm 5","Đạo đức trong thuật toán và trách nhiệm bảo vệ trẻ vị thành niên của Tiktok tại Việt Nam (2023-2025)"],
+["Nhóm 6","California Fitness & Yoga (2026): Trách nhiệm của doanh nghiệp đối với hội viên và người lao động trong khủng hoảng tái cấu trúc"],
+["Nhóm 7","Grab Việt Nam – Trách nhiệm đạo đức trong thiết kế giao diện thanh toán (Dark Patterns) và cơ chế mặc định tích chọn phụ phí (Opt-Out) (2023–2025)."],
+["Nhóm 8","Ranh giới đạo đức trong tái cơ cấu nhân sự: Cân bằng hiệu quả hoạt động và trách nhiệm với người lao động tại Sacombank"],
+["Nhóm 9","Phân tích vấn đề đạo đức trong quản trị và trách nhiệm xã hội của doanh nghiệp trong hoạt động đấu thầu vật tư y tế: Trường hợp Công ty Cổ phần Thiết bị y tế Hoàng Nga trong vụ án tại Bệnh viện Tim Hà Nội."],
+["Nhóm 10","Từ mục tiêu bán hàng đến văn hóa vi phạm: Wells Fargo và con đường khắc phục có kiểm chứng độc lập (2016-2025)"],
+["Nhóm 11","Shopee và khủng hoảng niềm tin người tiêu dùng: Góc nhìn đạo đức kinh doanh từ chương trình khuyến mại “Freeship 0đ” (2025–2026)"],
+["Nhóm 12","Bê bối trái phiếu Tân Hoàng Minh Group (2022): góc nhìn đạo đức kinh doanh"]
+].map((g,i)=>({id:"G"+(i+1),name:g[0],topic:g[1]}));
+// Định dạng: "MSSV|Họ tên|số nhóm"
+let S=`2411110028|Nguyễn Phương Anh|1
+2411110064|Nguyễn Thuỳ Duyên|1
+2411110283|Quế Bảo Thư|1
+2411110221|Nguyễn Đỗ Hạnh Nguyên|1
+2411110233|Nguyễn Thị Quỳnh Như|1
+2411110317|Vũ Thị Quỳnh Vân|1
+2311510110|Nguyễn Diệu Thanh|1
+2511110166|Phạm Minh Hoàng|1
+2211610049|Lê Thị Mai Linh|2
+2214740074|Nguyễn Thị Hồng Ngọc|2
+2214610005|Nguyễn Quang Anh|2
+2214610024|Nguyễn Tiến Dũng|2
+2314730012|Nguyễn Quỳnh Anh|2
+2414510033|Nguyễn Thị Thu Hằng|2
+2511110038|Nguyễn Trần Nguyên Anh|2
+2411110003|Bùi Trần Thu An|3
+2411110147|Đoàn Cao Diệu Linh|3
+2414110041|Nguyễn Thị Thanh Bình|3
+2411110016|Lại Trần Phương Anh|3
+2411110263|Vũ Thanh Tùng|3
+2411110128|Lại Đình Kiên|3
+2415110074|Vũ Tiến Đạt|3
+2411110222|Phan Bảo Nguyên|4
+2415110236|Bùi Huỳnh Xuân Phong|4
+2411110314|Trần Bùi Mai Uyên|4
+2411510074|Đặng Ngọc Cẩm Nhung|4
+2411510039|Lưu Khánh Huyền|4
+2411510073|Nguyễn Uyển Nhi|4
+2419510763|Đàm Hương Giang|4
+2411110294|Hoàng Thị Linh Trang|5
+2411110951|Bùi Diệu Linh|5
+2411110032|Phí Thị Phương Anh|5
+2411110302|Vũ Bùi Quỳnh Trang|5
+2411110071|Nguyễn Thành Đạt|5
+2414110115|Đỗ Thu Huyền|5
+2414110006|Bùi Nguyễn Anh|5
+2411510016|Trần Bảo Châu|6
+2411510105|Trần Hà Trang|6
+2411510092|Quản Phương Thảo|6
+2411510017|Trần Thị Linh Chi|6
+2411510036|Lê Thị Hạnh Hoa|6
+2411510102|Nguyễn Minh Trang|6
+2214610050|Lê Thuỳ Linh|6
+2411510094|Nguyễn Thị Thuỳ|7
+2411510060|Trần Thị Phương Ninh|7
+2414510021|Đỗ Thị Mỹ Duyên|7
+2419510765|Chẩu Thị Kim Ngân|7
+2414510020|Nguyễn Trí Dũng|7
+2411510057|Nguyễn Thị Nhật Minh|7
+2411510005|Nguyễn Quỳnh Anh|7
+2415510082|Đỗ Đăng Thái Sơn|7
+2411510007|Trần Tú Anh|8
+2411110090|Vũ Quang Hải|8
+2411510006|Nguyễn Thị Mai Anh|8
+2414510035|Vũ Văn Hiếu|8
+2411510004|Nguyễn Trâm Anh|8
+2411110075|Vũ Trung Đức|8
+2414730002|Lưu Hoài An|8
+2411730006|Phạm Ngọc Ánh|8
+2411110125|Hoàng Linh Hương|9
+2411110155|Nguyễn Thuỳ Linh|9
+2411110230|Trương Yến Nhi|9
+2411110035|Trần Mai Anh|9
+2411110036|Trịnh Đức Anh|9
+2411110157|Nguyễn Vũ Linh|9
+2411110167|Trần Ngọc Linh|9
+2314110307|Nguyễn Hiền Trang|9
+2414510002|Phạm Thị Hải Yến|10
+2415510025|Đỗ Thị Hương Giang|10
+2419510760|Bùi Thị Hoài Thu|10
+2411510053|Đinh Thị Ngọc Ly|10
+2419510766|Lê Hoàng Mai Linh|10
+2415510049|Nguyễn Thị Lanh|10
+2415510026|Hoàng Thị Hương Giang|10
+2411510051|Đỗ Diệu Linh|10
+2411110247|Nguyễn Thị Mai Phương|11
+2415110213|Phạm Thị Bảo Ngọc|11
+2411110189|Lê Ngọc Minh|11
+2415110212|Nguyễn Khánh Ngọc|11
+2414110248|Nguyễn Thị Thu Phương|11
+2311110046|Lê Văn Công|11
+2211610032|Phan Trung Hải|11
+2317510016|Hoàng Mai Anh|11
+2411110282|Nguyễn Thị Anh Thư|12
+2411110211|Nguyễn Bảo Ngọc|12
+2409110912|Bannavong niladda|12
+2411110219|Nguyễn Đỗ Thảo Nguyên|12
+2411110122|Trần Thái Hưng|12
+2311110189|Phan Quang Minh|12
+2314510109|Bùi Quốc Thái|12`;
+const PTS=[3,2,1], MEDAL=["🥇","🥈","🥉"];
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const parse=t=>t.trim().split("\n").map(l=>l.split("|")).filter(a=>a.length>=3).map(a=>({mssv:a[0].trim().toUpperCase(),name:a[1].trim(),groupId:"G"+a[2].trim()}));
+let ST=parse(S);
+const gname=id=>(G.find(g=>g.id===id)||{}).name||id;
+const app=document.getElementById("app");
+const st={screen:"login",me:null,picks:[null,null,null],votes:[],msg:"",modal:false,tab:"rank",err:""};
+
+function toast(m,ok=true){const t=document.getElementById("toast");t.textContent=m;t.className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl text-white text-sm shadow-lg "+(ok?"bg-emerald-600":"bg-red-600");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.add("hidden"),2600)}
+
+/* ===== LƯU TRỮ: gọi Netlify Function /api (lưu bằng Netlify Blobs) ===== */
+const api=async(p,o={})=>{const r=await fetch("/api/"+p,o);if(!r.ok)throw new Error(r.status);return r.json()};
+let PW="";
+const H=()=>({"x-admin-pass":PW,"content-type":"application/json"});
+const store={
+ getVote:m=>api("vote?mssv="+encodeURIComponent(m)),
+ putVote:(m,v)=>api("vote",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(v)}),
+ watch(cb){const t=async()=>{try{cb(await api("votes",{headers:H()}))}catch(e){}};t();const i=setInterval(t,5000);return()=>clearInterval(i)},
+ clear:()=>api("votes",{method:"DELETE",headers:H()}),
+ saveRoster:j=>api("roster",{method:"PUT",headers:H(),body:JSON.stringify({json:j})}),
+ loadRoster:async()=>(await api("roster")).json
+};
+function applyRoster(j){const o=JSON.parse(j);if(!o.groups||!o.students)throw 0;G=o.groups;ST=o.students.map(s=>({mssv:String(s.mssv).toUpperCase(),name:s.name,groupId:s.groupId}))}
+
+/* ===== MÀN HÌNH ===== */
+const hdr=`<div class="text-center py-6"><div class="text-xs tracking-widest text-amber-600 font-bold">KDO305 · ĐẠO ĐỨC KINH DOANH</div><h1 class="text-xl font-extrabold text-[#0b1f4b] mt-1 leading-snug">BÌNH CHỌN SHOWCASE XUẤT SẮC NHẤT</h1></div>`;
+function render(){
+ const s=st.screen;
+ app.innerHTML=`<div class="fade">${s==="login"?vLogin():s==="welcome"?vWelcome():s==="vote"?vVote():s==="done"?vDone():s==="adminlogin"?vAdminLogin():vAdmin()}</div>`;
+}
+function vLogin(){return hdr+`<div class="bg-amber-50 border border-amber-300 rounded-2xl p-4 mb-4 text-[13px] leading-relaxed"><b class="text-[#0b1f4b]">📋 Quy định bình chọn &amp; cộng điểm</b><ul class="list-disc pl-5 mt-1 space-y-0.5"><li>Mỗi bạn chọn <b>3 nhóm</b> xuất sắc nhất: <b>Hạng 1 = 3 điểm</b>, <b>Hạng 2 = 2 điểm</b>, <b>Hạng 3 = 1 điểm</b>.</li><li>Không được chọn nhóm của mình và không chọn trùng một nhóm cho nhiều hạng.</li><li>Mỗi MSSV chỉ gửi <b>1 phiếu</b>, không thể sửa sau khi gửi.</li><li>Nhóm có <b>tổng điểm cao nhất</b> xếp trước; nếu hòa, nhóm nhiều phiếu Hạng 1 hơn xếp trên.</li></ul></div><div class="bg-white rounded-2xl shadow p-5">
+<label class="text-sm font-semibold">Mã số sinh viên (MSSV)</label>
+<input id="mssv" inputmode="numeric" autocomplete="off" class="w-full mt-2 border-2 border-slate-300 focus:border-[#0b1f4b] outline-none rounded-xl px-4 py-3 text-lg uppercase" placeholder="VD: 2411110028" onkeydown="if(event.key==='Enter')login()">
+<div class="text-red-600 text-sm mt-2 min-h-[1.25rem]">${esc(st.err)}</div>
+<button onclick="login()" class="w-full mt-2 bg-[#0b1f4b] text-[#f5c542] font-bold rounded-xl py-3">Tiếp tục</button></div>
+<div class="text-center mt-6"><button onclick="go('adminlogin')" class="text-xs text-slate-500 underline">Bảng xếp hạng / Admin</button></div>`}
+async function login(){
+ const m=document.getElementById("mssv").value.replace(/\s+/g,"").toUpperCase();
+ const me=ST.find(x=>x.mssv===m);
+ if(!me){st.err="MSSV không tồn tại trong danh sách lớp KDO305";return render()}
+ st.err="";
+ try{const v=await store.getVote(m);st.me=me;st.picks=[null,null,null];
+  if(v){st.myVote=v;toast("Bạn đã hoàn thành bình chọn trước đó",false);return go("done")}
+ }catch(e){toast("Không kết nối được máy chủ, thử lại",false);return}
+ go("welcome");setTimeout(()=>go("vote"),1600)
+}
+function vWelcome(){return `<div class="text-center pt-24"><div class="text-5xl">👋</div><h2 class="text-xl font-bold mt-4">Xin chào ${esc(st.me.name)}</h2><p class="text-slate-600 mt-1">Thành viên ${esc(gname(st.me.groupId))}</p></div>`}
+function vVote(){
+ const rows=G.map(g=>{const mine=g.id===st.me.groupId,r=st.picks.indexOf(g.id);
+  return `<div class="bg-white rounded-2xl p-4 shadow-sm mb-3 ${mine?"border-2 border-amber-400 opacity-70":""}">
+  <div class="flex items-center gap-2"><b class="text-[#0b1f4b]">${esc(g.name)}</b>${mine?'<span class="text-[11px] bg-amber-100 text-amber-800 rounded-full px-2 py-0.5">Nhóm của bạn - Không thể bình chọn</span>':""}${r>=0?`<span class="ml-auto text-lg">${MEDAL[r]}</span>`:""}</div>
+  <p class="text-[13px] text-slate-600 mt-1 leading-snug">${esc(g.topic)}</p>
+  <div class="grid grid-cols-3 gap-2 mt-3">${[0,1,2].map(i=>`<button class="rk ${r===i?"on":""}" ${mine?"disabled":""} onclick="pick('${g.id}',${i})">Hạng ${i+1} (${PTS[i]}đ)</button>`).join("")}</div></div>`}).join("");
+ const ok=st.picks.every(Boolean);
+ return `<div class="text-center py-3"><div class="text-xs text-slate-500">${esc(st.me.name)} · ${esc(gname(st.me.groupId))}</div><h2 class="font-bold text-lg">Chọn 3 nhóm xuất sắc nhất</h2></div>${rows}
+ <div class="fixed bottom-0 inset-x-0 bg-[#0b1f4b] text-white p-3 z-40" style="padding-bottom:calc(.75rem + env(safe-area-inset-bottom,0px))"><div class="max-w-xl mx-auto">
+ <div class="text-xs space-y-0.5">${[0,1,2].map(i=>`<div>${MEDAL[i]} Lựa chọn ${i+1} (${PTS[i]}đ): <b class="text-[#f5c542]">${st.picks[i]?esc(gname(st.picks[i])):"—"}</b></div>`).join("")}</div>
+ <button ${ok?"":"disabled"} onclick="st.modal=true;render()" class="w-full mt-2 rounded-xl py-2.5 font-bold ${ok?"bg-[#f5c542] text-[#0b1f4b]":"bg-slate-600 text-slate-400"}">Xác nhận &amp; Gửi bình chọn</button></div></div>
+ ${st.modal?`<div class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-6"><div class="bg-white rounded-2xl p-5 max-w-sm w-full"><h3 class="font-bold text-lg">Gửi bình chọn?</h3><p class="text-sm text-slate-600 mt-2">Phiếu không thể sửa sau khi gửi.</p><div class="text-sm mt-3 space-y-1">${[0,1,2].map(i=>`<div>${MEDAL[i]} ${esc(gname(st.picks[i]))}</div>`).join("")}</div><div class="flex gap-2 mt-4"><button onclick="st.modal=false;render()" class="flex-1 border rounded-xl py-2">Xem lại</button><button onclick="submit()" class="flex-1 bg-[#0b1f4b] text-[#f5c542] font-bold rounded-xl py-2">Gửi</button></div></div></div>`:""}`}
+function pick(gid,i){
+ if(gid===st.me.groupId)return;
+ if(st.picks[i]===gid){st.picks[i]=null}else{st.picks=st.picks.map(p=>p===gid?null:p);st.picks[i]=gid}
+ render()}
+async function submit(){
+ try{const ex=await store.getVote(st.me.mssv);if(ex){st.modal=false;st.myVote=ex;toast("Bạn đã bình chọn rồi",false);return go("done")}
+  const v={mssv:st.me.mssv,voterGroup:st.me.groupId,picks:st.picks,ts:Date.now()};
+  await store.putVote(st.me.mssv,v);st.myVote=v;st.modal=false;toast("Đã gửi bình chọn. Cảm ơn bạn!");go("done")
+ }catch(e){toast(e.message==="409"?"Bạn đã bình chọn rồi":"Gửi thất bại, vui lòng thử lại",false)}}
+function vDone(){const v=st.myVote||{picks:[]};return hdr+`<div class="bg-white rounded-2xl shadow p-5 text-center"><div class="text-5xl">✅</div><h2 class="font-bold text-lg mt-2">Bạn đã hoàn thành bình chọn</h2><div class="text-left text-sm mt-4 space-y-2">${v.picks.map((p,i)=>`<div class="flex justify-between border-b pb-1"><span>${MEDAL[i]} Lựa chọn ${i+1} (${PTS[i]}đ)</span><b>${esc(gname(p))}</b></div>`).join("")}</div><button onclick="st.me=null;go('login')" class="mt-5 text-sm underline text-slate-500">Quay lại trang đăng nhập</button></div>`}
+
+/* ===== ADMIN ===== */
+function vAdminLogin(){return hdr+`<div class="bg-white rounded-2xl shadow p-5"><label class="text-sm font-semibold">Mật khẩu Ban tổ chức</label><input id="pw" type="password" class="w-full mt-2 border-2 border-slate-300 rounded-xl px-4 py-3" onkeydown="if(event.key==='Enter')adminIn()"><div class="text-red-600 text-sm mt-2 min-h-[1.25rem]">${esc(st.err)}</div><button onclick="adminIn()" class="w-full mt-2 bg-[#0b1f4b] text-[#f5c542] font-bold rounded-xl py-3">Vào</button><button onclick="go('login')" class="w-full mt-2 text-sm text-slate-500">← Quay lại</button></div>`}
+let unsub=null;
+async function adminIn(){
+ PW=document.getElementById("pw").value;
+ try{st.votes=await api("votes",{headers:H()})}catch(e){PW="";st.err="Sai mật khẩu";return render()}
+ st.err="";if(unsub)unsub();unsub=store.watch(v=>{st.votes=v;if(st.screen==="admin"&&st.tab==="rank")render()});go("admin")}
+function tally(){
+ const t=G.map(g=>({g,c:[0,0,0],pts:0}));
+ st.votes.forEach(v=>v.picks.forEach((p,i)=>{const r=t.find(x=>x.g.id===p);if(r){r.c[i]++;r.pts+=PTS[i]}}));
+ return t.sort((a,b)=>b.pts-a.pts||b.c[0]-a.c[0]||b.c[1]-a.c[1])}
+function vAdmin(){
+ const t=tally(),tabs=`<div class="flex gap-2 mb-4">${[["rank","Xếp hạng"],["data","Quản lý dữ liệu"]].map(x=>`<button onclick="st.tab='${x[0]}';render()" class="flex-1 rounded-xl py-2 text-sm font-semibold ${st.tab===x[0]?"bg-[#0b1f4b] text-[#f5c542]":"bg-white border"}">${x[1]}</button>`).join("")}</div>`;
+ let body;
+ if(st.tab==="rank"){
+  body=`<div class="text-sm text-slate-600 mb-3">Đã có <b>${st.votes.length}</b>/${ST.length} sinh viên bình chọn</div>
+  <div class="grid grid-cols-3 gap-2 mb-4">${t.slice(0,3).map((x,i)=>`<div class="rounded-2xl p-3 text-center text-white" style="background:${["linear-gradient(#f5c542,#c99a14)","linear-gradient(#cbd5e1,#8693a8)","linear-gradient(#d9a066,#9a6329)"][i]}"><div class="text-3xl">${MEDAL[i]}</div><div class="font-bold text-sm mt-1">${esc(x.g.name)}</div><div class="text-2xl font-extrabold">${x.pts}</div></div>`).join("")}</div>
+  <div class="overflow-x-auto bg-white rounded-2xl shadow"><table class="w-full text-sm min-w-[520px]"><thead class="bg-[#0b1f4b] text-[#f5c542] text-xs"><tr><th class="p-2">Hạng</th><th class="p-2 text-left">Nhóm / Đề tài</th><th class="p-2">H1</th><th class="p-2">H2</th><th class="p-2">H3</th><th class="p-2">Tổng</th></tr></thead><tbody>${t.map((x,i)=>`<tr class="border-t"><td class="p-2 text-center font-bold">${i+1}</td><td class="p-2"><b>${esc(x.g.name)}</b><div class="text-[11px] text-slate-500 leading-tight">${esc(x.g.topic)}</div></td>${x.c.map(c=>`<td class="p-2 text-center">${c}</td>`).join("")}<td class="p-2 text-center font-extrabold text-[#0b1f4b]">${x.pts}</td></tr>`).join("")}</tbody></table></div>`
+ }else{
+  body=`<div class="bg-white rounded-2xl shadow p-4"><p class="text-xs text-slate-600 mb-2">Dán JSON dạng {"groups":[{id,name,topic}],"students":[{mssv,name,groupId}]}</p><textarea id="rj" rows="12" class="w-full border rounded-xl p-2 text-xs font-mono">${esc(JSON.stringify({groups:G,students:ST}))}</textarea><button onclick="saveR()" class="w-full mt-2 bg-[#0b1f4b] text-[#f5c542] font-bold rounded-xl py-2.5">Lưu danh sách lớp</button><button onclick="resetV()" class="w-full mt-3 border-2 border-red-500 text-red-600 font-bold rounded-xl py-2.5">Reset toàn bộ lượt bình chọn</button></div>`}
+ return `<h2 class="font-bold text-lg mb-3 mt-3">Bảng xếp hạng · Admin</h2>${tabs}${body}<button onclick="if(unsub)unsub();go('login')" class="mt-5 text-sm underline text-slate-500">← Thoát</button>`}
+async function saveR(){try{const j=document.getElementById("rj").value;applyRoster(j);await store.saveRoster(j);toast("Đã lưu danh sách lớp");render()}catch(e){toast("JSON không hợp lệ hoặc không có quyền ghi",false)}}
+async function resetV(){if(!confirm("Xóa toàn bộ phiếu bình chọn?"))return;try{await store.clear();st.votes=[];toast("Đã reset");render()}catch(e){toast("Reset thất bại",false)}}
+function go(s){st.screen=s;st.err="";render();window.scrollTo(0,0)}
+
+render();
+(async()=>{try{const j=await store.loadRoster();if(j)applyRoster(j)}catch(e){}})();
+</script>
+</body>
+</html>
