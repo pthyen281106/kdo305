@@ -138,13 +138,13 @@ const st={screen:"login",me:null,picks:[null,null,null],votes:[],msg:"",modal:fa
 function toast(m,ok=true){const t=document.getElementById("toast");t.textContent=m;t.className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl text-white text-sm shadow-lg "+(ok?"bg-emerald-600":"bg-red-600");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.add("hidden"),2600)}
 
 /* ===== LƯU TRỮ: gọi Netlify Function /api (lưu bằng Netlify Blobs) ===== */
-const api=async(p,o={})=>{const r=await fetch("/api/"+p,o);if(!r.ok)throw new Error(r.status);return r.json()};
+const api=async(p,o={})=>{for(let i=0;i<3;i++){try{const r=await fetch("/api/"+p,o);if(r.ok)return r.json();if(r.status<500)throw new Error(r.status)}catch(e){if(i==2||/^\d+$/.test(e.message))throw e}await new Promise(r=>setTimeout(r,600*(i+1)))}throw new Error(500)};
 let PW="";
 const H=()=>({"x-admin-pass":PW,"content-type":"application/json"});
 const store={
  getVote:m=>api("vote?mssv="+encodeURIComponent(m)),
  putVote:(m,v)=>api("vote",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(v)}),
- watch(cb){const t=async()=>{try{cb(await api("votes",{headers:H()}))}catch(e){}};t();const i=setInterval(t,5000);return()=>clearInterval(i)},
+ watch(cb){const t=async()=>{try{cb(await api("votes",{headers:H()}))}catch(e){toast("Không tải được dữ liệu",false)}};window.refreshVotes=async()=>{await t();toast("Đã làm mới")};t();return()=>{}},
  clear:()=>api("votes",{method:"DELETE",headers:H()}),
  saveRoster:j=>api("roster",{method:"PUT",headers:H(),body:JSON.stringify({json:j})}),
  loadRoster:async()=>(await api("roster")).json
@@ -201,7 +201,7 @@ function vDone(){const v=st.myVote||{picks:[]};return hdr+`<div class="bg-white 
 function vAdminLogin(){return hdr+`<div class="bg-white rounded-2xl shadow p-5"><label class="text-sm font-semibold">Mật khẩu Ban tổ chức</label><input id="pw" type="password" class="w-full mt-2 border-2 border-slate-300 rounded-xl px-4 py-3" onkeydown="if(event.key==='Enter')adminIn()"><div class="text-red-600 text-sm mt-2 min-h-[1.25rem]">${esc(st.err)}</div><button onclick="adminIn()" class="w-full mt-2 bg-[#0b1f4b] text-[#f5c542] font-bold rounded-xl py-3">Vào</button><button onclick="go('login')" class="w-full mt-2 text-sm text-slate-500">← Quay lại</button></div>`}
 let unsub=null;
 async function adminIn(){
- PW=document.getElementById("pw").value;
+ PW=document.getElementById("pw").value.trim();
  try{st.votes=await api("votes",{headers:H()})}catch(e){PW="";st.err="Sai mật khẩu";return render()}
  st.err="";if(unsub)unsub();unsub=store.watch(v=>{st.votes=v;if(st.screen==="admin"&&st.tab==="rank")render()});go("admin")}
 function tally(){
@@ -212,7 +212,7 @@ function vAdmin(){
  const t=tally(),tabs=`<div class="flex gap-2 mb-4">${[["rank","Xếp hạng"],["data","Quản lý dữ liệu"]].map(x=>`<button onclick="st.tab='${x[0]}';render()" class="flex-1 rounded-xl py-2 text-sm font-semibold ${st.tab===x[0]?"bg-[#0b1f4b] text-[#f5c542]":"bg-white border"}">${x[1]}</button>`).join("")}</div>`;
  let body;
  if(st.tab==="rank"){
-  body=`<div class="text-sm text-slate-600 mb-3">Đã có <b>${st.votes.length}</b>/${ST.length} sinh viên bình chọn</div>
+  body=`<div class="flex items-center justify-between mb-3"><span class="text-sm text-slate-600">Đã có <b>${st.votes.length}</b>/${ST.length} sinh viên bình chọn</span><button onclick="refreshVotes()" class="bg-[#0b1f4b] text-[#f5c542] text-sm font-semibold rounded-xl px-4 py-2">🔄 Làm mới</button></div>
   <div class="grid grid-cols-3 gap-2 mb-4">${t.slice(0,3).map((x,i)=>`<div class="rounded-2xl p-3 text-center text-white" style="background:${["linear-gradient(#f5c542,#c99a14)","linear-gradient(#cbd5e1,#8693a8)","linear-gradient(#d9a066,#9a6329)"][i]}"><div class="text-3xl">${MEDAL[i]}</div><div class="font-bold text-sm mt-1">${esc(x.g.name)}</div><div class="text-2xl font-extrabold">${x.pts}</div></div>`).join("")}</div>
   <div class="overflow-x-auto bg-white rounded-2xl shadow"><table class="w-full text-sm min-w-[520px]"><thead class="bg-[#0b1f4b] text-[#f5c542] text-xs"><tr><th class="p-2">Hạng</th><th class="p-2 text-left">Nhóm / Đề tài</th><th class="p-2">H1</th><th class="p-2">H2</th><th class="p-2">H3</th><th class="p-2">Tổng</th></tr></thead><tbody>${t.map((x,i)=>`<tr class="border-t"><td class="p-2 text-center font-bold">${i+1}</td><td class="p-2"><b>${esc(x.g.name)}</b><div class="text-[11px] text-slate-500 leading-tight">${esc(x.g.topic)}</div></td>${x.c.map(c=>`<td class="p-2 text-center">${c}</td>`).join("")}<td class="p-2 text-center font-extrabold text-[#0b1f4b]">${x.pts}</td></tr>`).join("")}</tbody></table></div>`
  }else{
