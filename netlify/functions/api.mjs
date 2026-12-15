@@ -1,5 +1,5 @@
 import { getStore } from "@netlify/blobs";
-export default async (req) => {
+const handler = async (req) => {
   const s = getStore("kdo305"), u = new URL(req.url), p = u.pathname.replace(/^\/api\//, "");
   const J = (d, c = 200) => new Response(JSON.stringify(d), { status: c, headers: { "content-type": "application/json" } });
   const admin = req.headers.get("x-admin-pass") === (process.env.ADMIN_PASS || "kdo305admin");
@@ -25,4 +25,5 @@ export default async (req) => {
   }
   return J({ error: "not found" }, 404);
 };
+export default async (req) => { try { return await handler(req); } catch (e) { return new Response(JSON.stringify({ error: String(e) }), { status: 500, headers: { "content-type": "application/json" } }); } };
 export const config = { path: "/api/*" };
